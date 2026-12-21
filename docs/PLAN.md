@@ -42,6 +42,7 @@ Contraintes : gratuit (aucune source de données payante), hébergé sur le VPS 
 - [`API.md`](API.md) : contrat backend ↔ frontend et schéma SQLite. **Toute modification d'API passe d'abord par ce fichier.**
 - [`SOURCES.md`](SOURCES.md) : sources de données vérifiées (URLs, formats, pièges).
 - [`ETAPE2.md`](ETAPE2.md) : feuille de route détaillée du scraper de séances.
+- [`PIVOT.md`](PIVOT.md) : se passer d'AlloCiné et de TMDB (audit, schéma cible, découpage en PR, décisions du 2026-12-21).
 - [`SOBRIETE.md`](SOBRIETE.md) : réflexes pour ne pas gaspiller les ressources (mesurer d'abord, où ça compte dans le projet).
 - [`CARTES.md`](CARTES.md) : feuille de route des cartes illimitées (UGC, Pathé…).
 - [`EMBARQUE.md`](EMBARQUE.md) : notes perso pour passer au Rust embarqué plus tard.
