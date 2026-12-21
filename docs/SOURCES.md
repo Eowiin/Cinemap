@@ -159,5 +159,95 @@ AlloCiné fournit déjà titre, synopsis, casting, genres, durée, affiche et no
 - **Licence Ouverte 2.0** : réutilisation libre, **commerciale comprise**, en citant la source. C'est la seule source de séances légalement réutilisable trouvée (AlloCiné interdit l'extraction et l'usage commercial, CGU art. 7.5 et 8.1 ; International Showtimes coûte 149 €/mois et plus).
 - Mesuré le 2026-10-17 : **177 cinémas**, environ 21 600 séances, mise à jour quotidienne. Peu en Île-de-France : 8 à Paris, 9 en Seine-Saint-Denis, 9 dans le Val-de-Marne, 6 dans les Hauts-de-Seine. Ni UGC, ni Pathé, ni MK2.
 - API Data Fair, sans clé : `https://datacinesindes.fr/data-fair/api/v1/datasets/lyxgxtgaz5zfv0zu0fa11xq8/lines?size=…` (pagination par `next`). Champs par séance : `showstart`, `showend`, `filmversion` (`VERSION_ORIGINAL`…), `filmaudio`, `auditoriumnumber`, `showurl` (**lien de réservation direct**), film (`filmtitle`, `filmdirector`, `filmcast`, `filmgenre`, `filmduration` en secondes, `filmstoryline`, `filmposter`, `filmtrailer`) et cinéma (`cineid`, `cinenom`, `cineadresse`, `cinecp`, `cineville`, `_geopoint`).
+- **Relu le 2026-12-21** (étude du pivot, section 7) : la fiche data.gouv.fr dit « une centaine de cinémas », mise à jour quotidienne (dernière le 2026-12-21). La seule ressource n'est pas un fichier : son lien (`/api/1/datasets/r/9b092594-…`) redirige (302) vers une page HTML de datacinesindes.fr. Les données ne s'obtiennent donc que par l'API Data Fair de datacinesindes.fr, dont le `robots.txt` est `Disallow: /` pour tous les agents. La licence autorise la réutilisation, le `robots.txt` refuse la collecte automatique : écrire au SCARE avant tout code (section 7.4).
 - **Pourquoi écarté** : trop petit pour remplacer AlloCiné (environ 6 % des 3 000 cinémas). À reprendre seulement si Cinemap doit se passer d'AlloCiné ou devenir payant : il couvrirait alors ces salles sans AlloCiné ni TMDB (affiche, synopsis et bande-annonce compris), au prix d'un rapprochement de ses cinémas et films avec ceux de la base.
 
+
+## 7. Sources de séances sans AlloCiné (étude du pivot, 2026-12-21)
+
+Étape 2 de [`PIVOT.md`](PIVOT.md) : comment chaque circuit publie ses séances, avant tout code. Toutes les requêtes de cette étude ont été faites avec un User-Agent honnête (`compatible; source-study; +URL de la page « à propos »`), depuis une connexion résidentielle, le 2026-12-21. Aucun point d'accès interdit par un `robots.txt` n'a été appelé. Aucun avis juridique ici.
+
+### 7.1 Ce qui pèse à Paris
+
+Base locale du 2026-10-23 (107 cinémas dans le 75, 8 331 séances sur 7 jours), regroupés par le nom :
+
+| Enseigne | Cinémas | Part des séances |
+|---|---|---|
+| UGC | 11 | 28 % |
+| Pathé-Gaumont | 11 | 26 % |
+| mk2 | 13 | 16 % |
+| CGR | 1 | 2 % |
+| Autres (indépendants, Grand Rex, Max Linder…) | 71 | 28 % |
+
+UGC, Pathé et mk2 font donc 70 % des séances parisiennes. Kinepolis, Mégarama et Cinéville n'ont pas de salle dans Paris intra-muros (à vérifier sur la base rafraîchie). Tableau à refaire sur la base du 2026-12-21.
+
+### 7.2 Par circuit
+
+**Pathé-Gaumont** (pathe.fr)
+- `robots.txt` (daté du 2025-12-10) : n'interdit pas `/api/`. Interdit `*/reserver/*`, `*/film/*` (anciennes URL), `*/l/*`, `*/filters/*`.
+- Chargement : API JSON interne, visible dans la page d'accueil (`/api/shows`, `/api/zone/idf`, `/api/versions`, `/api/tags`…). `cards/` utilise déjà `/api/cinemas`.
+- Client honnête : **refusé**. `/api/cinemas` et la page d'un cinéma répondent 403 (`Error from IP …`), en IPv4 comme en IPv6. La page d'accueil répond 200. Le pare-feu filtre donc sur le User-Agent ou le comportement, pas sur l'IP seule.
+- CGU (PDF « Avril 2023 », `media.pathe.fr/files/conditions/CGU.pdf`) : art. 4.1, le contenu, « y compris les logiciels, bases de données », est la propriété exclusive de Pathé ; reproduction interdite « sauf aux fins exclusives d'information pour un usage personnel et privé » ; « L'inclusion du Contenu du Site dans un site Web tierce […] sans autorisation préalable de Pathé Cinémas est interdite ». Art. 4.3 : toute réutilisation d'un élément du site soumise à autorisation écrite. Art. 4.4 : opposition à la fouille de textes et de données (IA générative, `TDM-RESERVATION: 1`). Art. 5 : interdit d'« Utiliser le Site à des fins commerciales ».
+- Champs : à vérifier (l'API refuse le client honnête). Les cinémas Pathé ont des formats premium (IMAX, 4DX, ScreenX, Dolby Cinema).
+- Bilan : la source la plus fermée. Seule voie : un accord écrit (« Site pro », pro.pathe.fr, contact à trouver).
+
+**UGC** (ugc.fr)
+- `robots.txt` : `Disallow: /dynamique/` et `Disallow: /AjaxAction!`.
+- Chargement : la page `cinema.html?id={n}` (200 pour un client honnête) charge les séances en HTML par `showingsCinemaAjaxAction!getShowingsForCinemaPage.action`. Le préfixe interdit est `/AjaxAction!` ; au sens strict de la RFC 9309, `/showingsCinemaAjaxAction!…` ne commence pas par lui. L'intention du site est pourtant claire : à vérifier, et à traiter comme interdit. Non appelé.
+- Mentions légales : opposition à la fouille de textes et de données (mêmes termes que Pathé, `TDM-RESERVATION: 1`) ; aucune utilisation des contenus « sans l'autorisation préalable et écrite des sociétés du Groupe UGC ». CGU du compte (mises à jour le 07/10/2026) : art. 3.3, pas d'usage « dans un but commercial ». Pas de CGU générale du site trouvée. Pas de clause sur le droit des bases de données.
+- Champs : à vérifier (fragments HTML non appelés).
+- Bilan : techniquement ouvert, juridiquement fermé sans accord.
+
+**mk2** (mk2.com)
+- `robots.txt` : tout permis sauf compte, panier, `/redirect`, `/debug`, `/_next/static`.
+- Chargement : Next.js. La page d'une salle (`/salle/mk2-bibliotheque`, 200 pour un client honnête) contient, dans le flux React du serveur, des objets séance Vista : `sessionId`, `cinemaId` (`0004`), `showTime` (UTC, `2027-01-21T19:00:00.000Z`), `filmId` (`HO00007176`), `screenName`, `seatsAvailable`, `isSoldOut`, `attributes` (`STFR` = sous-titré français, `VF`, `VO`, `2D`). Mais seulement la prochaine séance de chaque événement : le programme du jour est chargé ensuite, par un point d'accès à vérifier (caisse Vista, `srv-web-vista.mk2.com`).
+- CGU (mises à jour le 13 septembre 2022) : art. 3.1, respect des « droits sui generis des producteurs de bases de données » ; ne pas utiliser le site « à des fins de commerce ». Art. 5 : interdiction de reproduire tout ou partie du site, sous réserve de l'art. L.342-3 CPI.
+- Bilan : données riches (version, salle, places restantes), mais la seule CGU qui vise expressément le droit sui generis. Accord écrit nécessaire.
+
+**CGR** (cgrcinemas.fr, 73 cinémas dans le sitemap)
+- `robots.txt` : `Disallow: /theaters/`. Les pages `/horaire-film/{id}/` sont permises.
+- Site fait et hébergé par **The Boxoffice Company / Webedia** (nommés dans les CGU), le groupe d'AlloCiné. Les ID de cinéma sont ceux d'AlloCiné (`b0261-cgr-epinay-sur-seine`, `B0261` dans les données de page), les ID de film aussi (`1000054922`), et les images viennent du CDN d'AlloCiné (`acsta.net`).
+- Chargement : site Gatsby. Les données de page (`page-data.json`) donnent le cinéma mais pas les séances, chargées dans le navigateur. Point d'accès à vérifier (`app.boxoffice.com` est cité dans le code). Billetterie Cotecine (`achat.cgrcinemas.fr`).
+- CGU (sans date) : contenu « propriété de CGR CINEMAS et de ses partenaires », « Toute reproduction totale ou partielle […] est strictement interdite ». Pas de clause sur l'extraction ni sur les bases de données.
+- Bilan : **ce n'est pas une sortie d'AlloCiné**. Les données viennent de la même base Webedia. Utile seulement par accord avec CGR, qui reste le producteur de ses programmes.
+
+**Kinepolis** (kinepolis.fr)
+- `robots.txt`, page d'accueil et CGU : **403** « Suspicious Activity Detected » pour un client honnête, dès la première requête. Rien d'autre vérifié.
+- Bilan : à vérifier depuis un navigateur. Pas de salle à Paris.
+
+**Mégarama** (megarama.fr)
+- `robots.txt` : `Allow: /`, avec une liste de robots d'IA interdits (GPTBot, ClaudeBot, CCBot…).
+- Site fait par **Monnaie Services** (TicketingCiné, `meta author`). La page d'accueil, rendue côté serveur, donne les films de la semaine avec réalisateur, acteurs, synopsis et des liens vers AlloCiné (`cfilm=269068`), TMDB et IMDb. Ces ID aideraient au rapprochement des films. Les séances sont chargées en JavaScript depuis `ws.ticketingcine.com`, point d'accès à vérifier.
+- CGU : page non lue (site en JavaScript, `?hash=legal`). À vérifier.
+
+**Cinéville** (cineville.fr, 22 cinémas actifs, Ouest surtout)
+- `robots.txt` : absent (404). Rien n'est interdit.
+- Chargement : Next.js, **tout le programme rendu côté serveur** dans `__NEXT_DATA__` de `/programmes/{cinema}` (486 Ko pour Bruz). Par film : `visa` (**visa d'exploitation du CNC**), titre, réalisateurs, année, durée, genre, nationalité, synopsis, affiche, `video_id` YouTube. Par séance : `id_seance`, date, `heure`, `salle`, `version` (`VF`, `VO`), `vfstrfr`, `relief` (`2D`/`3D`), `audio_description`, attributs (`SME`…). Liste des cinémas avec adresse et coordonnées GPS dans la même page. Lien de réservation : à vérifier. Billetterie Cotecine (`titre_cotecine`).
+- CGU : non trouvées (la page d'accueil lue ne montre ni pied de page ni mentions). À vérifier.
+- Bilan : la source la plus simple techniquement, et le visa est une clé de rapprochement exacte. Aucun impact à Paris.
+
+### 7.3 Modèles de sites en marque blanche
+
+Un même éditeur fait les sites de dizaines de cinémas. Une source par éditeur couvre donc beaucoup d'indépendants.
+
+| Éditeur | Vu chez | Remarque |
+|---|---|---|
+| The Boxoffice Company (Webedia) | CGR | Même base qu'AlloCiné (ID AlloCiné partout). Pas une sortie. Site `boxofficecompany.com` injoignable le 2026-12-21. |
+| Monnaie Services / TicketingCiné | Mégarama | Séances par `ws.ticketingcine.com` (à vérifier). Fiches avec ID AlloCiné, TMDB, IMDb. |
+| Cotecine (redirige vers cinegroup.fr) | CGR, Cinéville (billetterie) | Caisse et billetterie. Flux public : à vérifier. |
+| Vista / Veezi | mk2 (Vista) | Veezi : logiciel de caisse des petits cinémas, par Vista. API publique : non trouvée sur veezi.com, à vérifier dans `help.veezi.com`. |
+| 1000 Mondes (?) | Cinéville | Adresse de l'administrateur dans les données de Cinéville. Éditeur du site : à vérifier. |
+
+Non étudiés : Ticketingcine pour d'autres cinémas, Webedia « sites cinéma » hors Boxoffice, Cinéfil, Diese. Prochaine étape : relever, pour les 71 « autres » cinémas parisiens, l'éditeur de leur site (pied de page, `meta author`, hôtes des scripts).
+
+### 7.4 SCARE
+
+Voir la section 6. Les données descendent bien jusqu'à la séance (une ligne par séance, avec `showstart`, `showend`, version et lien de réservation, mesuré le 2026-10-17). Licence Ouverte 2.0, commerciale comprise. Mais le seul accès automatique, l'API de datacinesindes.fr, est interdit par son `robots.txt`. À demander au SCARE : un export daté (fichier sur data.gouv.fr) ou une autorisation écrite pour l'API. Environ 8 cinémas à Paris.
+
+### 7.5 Conclusions
+
+- **Aucune source ouverte ne couvre Paris.** Les trois enseignes qui font 70 % des séances parisiennes (UGC, Pathé, mk2) interdisent la réutilisation sans accord écrit ; Pathé refuse même un client honnête.
+- **Les sites Boxoffice ne sont pas une sortie** : ils servent la base Webedia, celle d'AlloCiné.
+- **Sources techniquement ouvertes** : Cinéville (tout côté serveur, avec visa), Mégarama (TicketingCiné), SCARE (API, sous réserve du `robots.txt`). Hors de Paris pour l'essentiel.
+- **Proposition** : écrire avant de coder. Ordre : SCARE (licence déjà ouverte), mk2 (groupe indépendant, un seul interlocuteur), UGC et Pathé (services pro), Cinéville, Monnaie Services. La commande `coverage` (PR 13) mesure ensuite ce que chaque accord apporte, en ombre.
+- Le trait `ShowtimeSource` (PR 6) reste utile : il sert à toute source obtenue par accord, et à SCARE.
