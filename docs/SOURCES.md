@@ -169,17 +169,17 @@ AlloCiné fournit déjà titre, synopsis, casting, genres, durée, affiche et no
 
 ### 7.1 Ce qui pèse à Paris
 
-Base locale du 2026-10-23 (107 cinémas dans le 75, 8 331 séances sur 7 jours), regroupés par le nom :
+Base locale rafraîchie le 2026-12-21 (`import-cinemas`, puis `scrape --department 75 --days 7`) : 107 cinémas dans le 75, 8 824 séances du 21 au 27 décembre, regroupés par le nom :
 
-| Enseigne | Cinémas | Part des séances |
-|---|---|---|
-| UGC | 11 | 28 % |
-| Pathé-Gaumont | 11 | 26 % |
-| mk2 | 13 | 16 % |
-| CGR | 1 | 2 % |
-| Autres (indépendants, Grand Rex, Max Linder…) | 71 | 28 % |
+| Enseigne | Cinémas (avec séances) | Séances | Part |
+|---|---|---|---|
+| UGC | 11 (11) | 3 025 | 34 % |
+| mk2 | 13 (11) | 1 404 | 16 % |
+| Pathé-Gaumont | 11 (11) | 1 158 | 13 % |
+| CGR (Paris Lilas) | 1 (1) | 238 | 3 % |
+| Autres (indépendants, Grand Rex, Max Linder…) | 71 (44) | 2 999 | 34 % |
 
-UGC, Pathé et mk2 font donc 70 % des séances parisiennes. Kinepolis, Mégarama et Cinéville n'ont pas de salle dans Paris intra-muros (à vérifier sur la base rafraîchie). Tableau à refaire sur la base du 2026-12-21.
+UGC, mk2 et Pathé font donc 63 % des séances parisiennes de la semaine. Aucun cinéma Kinepolis, Mégarama ou Cinéville dans le 75. Sur l'ancienne base (2026-10-23, 8 331 séances), les mêmes trois enseignes faisaient 70 % : la part varie avec les semaines.
 
 ### 7.2 Par circuit
 
@@ -246,7 +246,7 @@ Voir la section 6. Les données descendent bien jusqu'à la séance (une ligne p
 
 ### 7.5 Conclusions
 
-- **Aucune source ouverte ne couvre Paris.** Les trois enseignes qui font 70 % des séances parisiennes (UGC, Pathé, mk2) interdisent la réutilisation sans accord écrit ; Pathé refuse même un client honnête.
+- **Aucune source ouverte ne couvre Paris.** Les trois enseignes qui font 63 % des séances parisiennes (UGC, mk2, Pathé) interdisent la réutilisation sans accord écrit ; Pathé refuse même un client honnête.
 - **Les sites Boxoffice ne sont pas une sortie** : ils servent la base Webedia, celle d'AlloCiné.
 - **Sources techniquement ouvertes** : Cinéville (tout côté serveur, avec visa), Mégarama (TicketingCiné), SCARE (API, sous réserve du `robots.txt`). Hors de Paris pour l'essentiel.
 - **Proposition** : écrire avant de coder. Ordre : SCARE (licence déjà ouverte), mk2 (groupe indépendant, un seul interlocuteur), UGC et Pathé (services pro), Cinéville, Monnaie Services. La commande `coverage` (PR 13) mesure ensuite ce que chaque accord apporte, en ombre.
