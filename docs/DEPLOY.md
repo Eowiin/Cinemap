@@ -45,7 +45,7 @@ Le binaire est autonome : migrations SQL et liste des départements sont compil�
   releases/<sha>/activate.sh
   current -> releases/<sha>     lien basculé à chaque déploiement (5 releases gardées)
 /var/lib/cinemap/cinemap.db     base SQLite (WAL), propriétaire cinemap
-/etc/cinemap/cinemap.env        DATABASE_URL, TMDB_API_KEY, BIND_ADDR, RUST_LOG
+/etc/cinemap/cinemap.env        DATABASE_URL, TMDB_API_KEY, SCRAPER_CONTACT, BIND_ADDR, RUST_LOG
 ```
 
 L'API, le scrape et TMDB tournent sous l'utilisateur système **`cinemap`** (sans shell, sans home), et ne peuvent écrire que dans `/var/lib/cinemap` (`ProtectSystem=strict`). La CI se connecte en **root** (secret `SSH_USER`) : elle écrit dans `/opt/cinemap` et lance `systemctl restart cinemap` sans réglage particulier.

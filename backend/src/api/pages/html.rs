@@ -2,8 +2,7 @@ use std::fmt::Write;
 
 use chrono::NaiveDate;
 
-pub const SITE_URL: &str = "https://cinemap.ethansaux.fr";
-pub const SITE_NAME: &str = "Cinemap";
+pub use crate::brand::{SITE_NAME, SITE_URL};
 
 /// Texte sûr dans un nœud ou un attribut entre guillemets doubles.
 pub fn escape(text: &str) -> String {

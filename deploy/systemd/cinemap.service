@@ -8,7 +8,7 @@ After=network.target
 [Service]
 User=cinemap
 Group=cinemap
-# DATABASE_URL, TMDB_API_KEY, BIND_ADDR, RUST_LOG
+# DATABASE_URL, TMDB_API_KEY, SCRAPER_CONTACT, BIND_ADDR, RUST_LOG
 EnvironmentFile=/etc/cinemap/cinemap.env
 # Crée /var/lib/cinemap (propriétaire cinemap) : la base y vit.
 StateDirectory=cinemap

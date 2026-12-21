@@ -1,10 +1,12 @@
 pub mod api;
+pub mod brand;
 pub mod cards;
 pub mod cinemas;
 pub mod cli;
 pub mod client;
 pub mod db;
 pub mod matching;
+pub mod robots;
 pub mod showtimes;
 pub mod stats;
 pub mod text;

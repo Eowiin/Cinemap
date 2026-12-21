@@ -29,9 +29,45 @@ fn build_headers() -> HeaderMap {
     headers
 }
 
+/// Client qui se présente comme un navigateur. Gardé pour AlloCiné et les sources déjà en
+/// place pendant la transition (`docs/PIVOT.md`, décision Q3) ; toute nouvelle source
+/// passe par `build_identified_client`.
 pub fn build_client() -> Result<Client, Error> {
     Client::builder()
         .default_headers(build_headers())
+        .connect_timeout(Duration::from_secs(10))
+        .timeout(Duration::from_secs(30))
+        .retry(reqwest::retry::never())
+        .build()
+}
+
+/// Variable d'environnement facultative : un moyen de nous joindre (adresse e-mail…),
+/// ajouté au User-Agent. Jamais écrit dans le code.
+pub const CONTACT_ENV: &str = "SCRAPER_CONTACT";
+
+/// User-Agent honnête : nom et version du robot, page qui explique ce qu'il fait, et le
+/// contact s'il est donné. Ex. `Cinemap/0.1.0 (+https://…/a-propos; contact@…)`.
+pub fn identified_user_agent(contact: Option<&str>) -> String {
+    let mut user_agent = format!(
+        "{}/{} (+{}/a-propos",
+        crate::brand::SITE_NAME,
+        env!("CARGO_PKG_VERSION"),
+        crate::brand::SITE_URL
+    );
+    if let Some(contact) = contact.map(str::trim).filter(|c| !c.is_empty()) {
+        user_agent.push_str("; ");
+        user_agent.push_str(contact);
+    }
+    user_agent.push(')');
+    user_agent
+}
+
+/// Client des sources qui s'identifient (exploitants, sites des salles). À utiliser avec
+/// `robots::RobotsCache` avant chaque requête.
+pub fn build_identified_client() -> Result<Client, Error> {
+    let contact = std::env::var(CONTACT_ENV).ok();
+    Client::builder()
+        .user_agent(identified_user_agent(contact.as_deref()))
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(30))
         .retry(reqwest::retry::never())
@@ -128,4 +164,40 @@ pub fn is_retryable(error: &reqwest::Error) -> bool {
 
 pub async fn fetch_once(request: RequestBuilder) -> Result<Bytes, reqwest::Error> {
     request.send().await?.error_for_status()?.bytes().await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn identified_user_agent_names_the_robot_and_its_page() {
+        let user_agent = identified_user_agent(None);
+        assert_eq!(
+            user_agent,
+            format!(
+                "{}/{} (+{}/a-propos)",
+                crate::brand::SITE_NAME,
+                env!("CARGO_PKG_VERSION"),
+                crate::brand::SITE_URL
+            )
+        );
+        assert!(!user_agent.contains("Mozilla"));
+    }
+
+    #[test]
+    fn identified_user_agent_adds_the_contact_when_given() {
+        assert!(
+            identified_user_agent(Some(" robot@example.org ")).ends_with("; robot@example.org)")
+        );
+        assert_eq!(
+            identified_user_agent(Some("  ")),
+            identified_user_agent(None)
+        );
+    }
+
+    #[test]
+    fn identified_user_agent_is_a_valid_header() {
+        assert!(HeaderValue::from_str(&identified_user_agent(Some("robot@example.org"))).is_ok());
+    }
 }
