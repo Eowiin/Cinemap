@@ -31,6 +31,8 @@ Ordre : on ne passe au lot suivant que quand le « C'est fini quand » du lot es
 
 ## Ce que contiennent les fixtures (vérifié le 2026-10-07)
 
+> **2026-12-21** : ces copies de réponses AlloCiné ont été retirées du dépôt (`docs/PIVOT.md`, PR 3). Les tests lisent désormais `allocine-showtimes-p1.json`, `-p2.json` et `-empty.json`, inventés, qui reprennent les pièges listés ici (`movie: null`, listes `null`, `projection: [null]`, `"page": "2"` en chaîne, séance d'après minuit, fournisseur `en`). Le tableau ci-dessous reste pour l'historique.
+
 Fichiers dans `backend/tests/fixtures/` :
 
 | Fichier | Cinéma | `results` | Particularité |

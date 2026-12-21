@@ -56,4 +56,4 @@ Voir [`docs/PLAN.md`](docs/PLAN.md) : objectifs, décisions, étapes et avanceme
 
 ## Licence
 
-Le code est sous licence [MIT](LICENSE). Elle ne couvre pas les données et contenus de tiers (AlloCiné, Pathé, UGC, CNC, TMDB…), y compris les copies conservées dans `backend/tests/fixtures/` : ils restent soumis aux droits et conditions de leurs auteurs.
+Le code est sous licence [MIT](LICENSE). Elle ne couvre pas les données et contenus de tiers (AlloCiné, Pathé, UGC, CNC, TMDB…). Depuis le 2026-12-21, les fixtures de `backend/tests/fixtures/` qui copiaient AlloCiné, Pathé et UGC sont remplacées par des données inventées ; `cnc.xlsx` (CNC) et les réponses de géocodage (IGN) restent des données publiques soumises à leurs propres licences.

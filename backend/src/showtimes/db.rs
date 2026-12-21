@@ -387,8 +387,7 @@ mod tests {
     use super::*;
     use crate::showtimes::allocine::Response;
 
-    const C0159_PAGE_1: &str =
-        include_str!("../../tests/fixtures/showtimes-C0159-2026-10-06-p1.json");
+    const PAGE_1: &str = include_str!("../../tests/fixtures/allocine-showtimes-p1.json");
 
     async fn memory_pool() -> SqlitePool {
         let pool = sqlx::sqlite::SqlitePoolOptions::new()
@@ -585,9 +584,7 @@ mod tests {
         .await
         .unwrap();
 
-        let mut movies = serde_json::from_str::<Response>(C0159_PAGE_1)
-            .unwrap()
-            .results;
+        let mut movies = serde_json::from_str::<Response>(PAGE_1).unwrap().results;
         let (movie_id, removed_id) = movies
             .iter()
             .find_map(|entry| {

@@ -59,17 +59,40 @@ pub fn parse_pathe(json: &str) -> anyhow::Result<Vec<CardCinema>> {
 mod tests {
     use super::*;
 
-    const PATHE_JSON: &str = include_str!("../../tests/fixtures/pathe-cinemas-2026-10-09.json");
+    // Fixture inventée, même structure que `pathe.fr/api/cinemas`.
+    const PATHE_JSON: &str = include_str!("../../tests/fixtures/pathe-cinemas.json");
 
     #[test]
     fn parses_open_cinemas_with_latitude_first() {
         let cinemas = parse_pathe(PATHE_JSON).unwrap();
 
-        assert_eq!(cinemas.len(), 77);
-        assert!(cinemas.iter().all(|c| c.name != "Le Cézanne"));
-        assert!(cinemas.iter().all(|c| c.position.is_some()));
-        let angers = cinemas.iter().find(|c| c.name == "Pathé Angers").unwrap();
-        assert_eq!(angers.position, Some((47.479464, -0.550977)));
-        assert_eq!(angers.postal_code, "49100");
+        // 4 cinémas, dont un fermé (`status: false`).
+        assert_eq!(cinemas.len(), 3);
+        assert!(cinemas.iter().all(|c| c.name != "Cinéma en travaux"));
+        let first = cinemas
+            .iter()
+            .find(|c| c.name == "Pathé Exemple-sur-Loire")
+            .unwrap();
+        assert_eq!(first.position, Some((47.47, -0.55)));
+        assert_eq!(first.postal_code, "49100");
+        // Plusieurs `theaters` : le premier compte.
+        let several = cinemas
+            .iter()
+            .find(|c| c.name == "Pathé Trois Salles")
+            .unwrap();
+        assert_eq!(
+            (several.postal_code.as_str(), several.city.as_str()),
+            ("75014", "Paris")
+        );
+        let without = cinemas
+            .iter()
+            .find(|c| c.name == "Pathé Sans Position")
+            .unwrap();
+        assert_eq!(without.position, None);
+    }
+
+    #[test]
+    fn a_list_without_open_cinema_is_an_error() {
+        assert!(parse_pathe(r#"[{"name": "Fermé", "status": false, "theaters": []}]"#).is_err());
     }
 }

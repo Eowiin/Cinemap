@@ -1,0 +1,110 @@
+{
+  "error": false,
+  "message": null,
+  "nextDate": null,
+  "pagination": {
+    "page": "2",
+    "totalPages": 2,
+    "itemsPerPage": 15,
+    "totalItems": 4
+  },
+  "results": [
+    {
+      "movie": {
+        "__typename": "Movie",
+        "internalId": 104,
+        "title": "Les Heures creuses",
+        "originalTitle": "Les Heures creuses",
+        "runtime": "1h 31min",
+        "languages": [
+          "FRENCH"
+        ],
+        "genres": [
+          {
+            "translate": "Drame",
+            "tag": "DRAMA"
+          }
+        ],
+        "countries": [
+          {
+            "__typename": "Country",
+            "localizedName": "France"
+          }
+        ],
+        "synopsis": "Synopsis inventé pour le film de test « Les Heures creuses ».",
+        "poster": {
+          "url": "https://images.example.org/affiches/104.jpg"
+        },
+        "credits": [
+          {
+            "person": {
+              "__typename": "Person",
+              "firstName": "Rémi",
+              "lastName": "Prototype"
+            },
+            "position": {
+              "name": "DIRECTOR"
+            }
+          }
+        ],
+        "cast": {
+          "edges": []
+        },
+        "releases": [
+          {
+            "releaseDate": {
+              "date": "2026-10-01"
+            },
+            "name": "Released",
+            "certificate": null,
+            "releaseTags": {
+              "tagTypes": [
+                "THEATER"
+              ]
+            }
+          }
+        ],
+        "data": {
+          "productionYear": 2026
+        },
+        "stats": {
+          "userRating": {
+            "score": null
+          }
+        }
+      },
+      "showtimes": {
+        "multiple": [
+          {
+            "__typename": "Showtime",
+            "internalId": 9008,
+            "startsAt": "2026-10-06T21:00:00",
+            "experience": null,
+            "projection": [
+              "DIGITAL"
+            ],
+            "picture": null,
+            "sound": null,
+            "tags": [
+              "Localization.Version.French",
+              "Format.Projection.Digital"
+            ],
+            "diffusionVersion": "DUBBED",
+            "data": {
+              "ticketing": [
+                {
+                  "__typename": "Ticketing",
+                  "urls": [
+                    "https://relais.example.org/r/9008"
+                  ],
+                  "type": "DESKTOP",
+                  "provider": "relay"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

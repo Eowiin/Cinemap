@@ -1,0 +1,77 @@
+[
+  {
+    "name": "Pathé Exemple-sur-Loire",
+    "status": true,
+    "slug": "pathe-exemple",
+    "theaters": [
+      {
+        "name": "Pathé Exemple-sur-Loire",
+        "addressLine1": "1 rue Imaginaire",
+        "addressZip": "49100",
+        "addressCity": "Exemple-sur-Loire",
+        "gpsPosition": {
+          "x": 47.47,
+          "y": -0.55
+        }
+      }
+    ]
+  },
+  {
+    "name": "Pathé Trois Salles",
+    "status": true,
+    "slug": "pathe-trois-salles",
+    "theaters": [
+      {
+        "name": "Salle A",
+        "addressLine1": "2 rue Fictive",
+        "addressZip": "75014",
+        "addressCity": "Paris",
+        "gpsPosition": {
+          "x": 48.84,
+          "y": 2.32
+        }
+      },
+      {
+        "name": "Salle B",
+        "addressLine1": "2 rue Fictive",
+        "addressZip": "75014",
+        "addressCity": "Paris",
+        "gpsPosition": {
+          "x": 48.84,
+          "y": 2.32
+        }
+      }
+    ]
+  },
+  {
+    "name": "Cinéma en travaux",
+    "status": false,
+    "slug": "cinema-en-travaux",
+    "theaters": [
+      {
+        "name": "Cinéma en travaux",
+        "addressLine1": "3 rue Inventée",
+        "addressZip": "13100",
+        "addressCity": "Aix-en-Provence",
+        "gpsPosition": {
+          "x": 43.52,
+          "y": 5.44
+        }
+      }
+    ]
+  },
+  {
+    "name": "Pathé Sans Position",
+    "status": true,
+    "slug": "pathe-sans-position",
+    "theaters": [
+      {
+        "name": "Pathé Sans Position",
+        "addressLine1": "4 rue Fictive",
+        "addressZip": "69002",
+        "addressCity": "Lyon",
+        "gpsPosition": null
+      }
+    ]
+  }
+]

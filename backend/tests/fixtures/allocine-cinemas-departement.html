@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- Fixture inventée : structure d'une page département AlloCiné (cartes .theater-card, data-theater, address, pagination ?page=N). -->
+<html lang="fr">
+<head><meta charset="utf-8"><title>Cinémas de test</title></head>
+<body>
+<div class="card entity-card theater-card">
+    <div class="meta meta-theater">
+        <div class="meta-theater-title">
+            <h3 class="title"><span> Ciné Exemple Les Arcades </span></h3>
+            <span class="add-theater-anchor" data-theater="{&quot;id&quot;:&quot;Z0001&quot;,&quot;name&quot;:&quot;Cin\u00e9 Exemple Les Arcades&quot;}" data-icon-only="true"></span>
+        </div>
+        <address class="address address-with-acces">7 Place Imaginaire 75001 Paris</address>
+    </div>
+</div>
+<div class="card entity-card theater-card">
+    <div class="meta meta-theater">
+        <div class="meta-theater-title">
+            <h3 class="title"><span> Le Fictif </span></h3>
+            <span class="add-theater-anchor" data-theater="{&quot;id&quot;:&quot;Z0002&quot;,&quot;name&quot;:&quot;Le Fictif&quot;}" data-icon-only="true"></span>
+        </div>
+        <address class="address address-without-acces">
+            12 rue Inventée 93100 Montreuil
+        </address>
+    </div>
+</div>
+<div class="card entity-card theater-card">
+    <div class="meta meta-theater">
+        <div class="meta-theater-title">
+            <h3 class="title"><span> Salle sans adresse </span></h3>
+            <span class="add-theater-anchor" data-theater="{&quot;id&quot;:&quot;Z0003&quot;,&quot;name&quot;:&quot;Salle sans adresse&quot;}" data-icon-only="true"></span>
+        </div>
+    </div>
+</div>
+<!-- Carte sans data-theater, puis data-theater invalide : ignorées. -->
+<div class="card entity-card theater-card"><h3 class="title">Carte incomplète</h3></div>
+<div class="card entity-card theater-card"><span data-theater="{pas du json}"></span></div>
+<nav class="pagination cf">
+    <div class="pagination-item-holder">
+        <span class="button button-md item current-item"> 1 </span>
+        <a class="button button-md item" href="/salle/cinema/departement-00000/?page=2">2</a>
+        <a class="button button-md item" href="/salle/cinema/departement-00000/?page=3">3</a>
+        <span class="button button-md item">…</span>
+        <a class="button button-md item" href="/salle/cinema/departement-00000/?page=15">15</a>
+    </div>
+</nav>
+</body>
+</html>

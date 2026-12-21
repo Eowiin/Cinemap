@@ -478,20 +478,11 @@ mod tests {
     }
     use crate::showtimes::mapping::booking_url;
 
-    const C0159_PAGE_1: &str =
-        include_str!("../../tests/fixtures/showtimes-C0159-2026-10-06-p1.json");
-    const P0095_PAGE_1: &str =
-        include_str!("../../tests/fixtures/showtimes-P0095-2026-10-06-p1.json");
-    const W5076_PAGE_1: &str =
-        include_str!("../../tests/fixtures/showtimes-W5076-2026-10-09-p1.json");
-    const FIXTURES: [&str; 6] = [
-        C0159_PAGE_1,
-        include_str!("../../tests/fixtures/showtimes-C0159-2026-10-06-p2.json"),
-        include_str!("../../tests/fixtures/showtimes-C0015-2026-10-06-p1.json"),
-        include_str!("../../tests/fixtures/showtimes-P1434-2026-10-06-p1.json"),
-        P0095_PAGE_1,
-        W5076_PAGE_1,
-    ];
+    // Fixtures inventées, même structure que l'API séances (`docs/SOURCES.md` §4).
+    const PAGE_1: &str = include_str!("../../tests/fixtures/allocine-showtimes-p1.json");
+    const PAGE_2: &str = include_str!("../../tests/fixtures/allocine-showtimes-p2.json");
+    const EMPTY_DAY: &str = include_str!("../../tests/fixtures/allocine-showtimes-empty.json");
+    const FIXTURES: [&str; 3] = [PAGE_1, PAGE_2, EMPTY_DAY];
 
     #[test]
     fn append_new_movies_skips_movies_already_seen() {
@@ -540,27 +531,44 @@ mod tests {
     }
 
     #[test]
-    fn c0159_page_one_has_expected_movie_and_showtime_content() {
-        let response: Response = serde_json::from_str(C0159_PAGE_1).unwrap();
-        assert_eq!(response.results.len(), 15);
+    fn page_one_has_expected_movie_and_showtime_content() {
+        let response: Response = serde_json::from_str(PAGE_1).unwrap();
+        // 4 entrées, dont une sans film, écartée.
+        assert_eq!(response.results.len(), 3);
         assert_eq!(response.pagination.total_pages, 2);
 
         let entry = response
             .results
             .iter()
-            .find(|entry| entry.movie.internal_id == 1000023992)
-            .expect("film 1000023992 introuvable");
-        assert_eq!(entry.movie.title, "Ni vue, ni connue");
-        assert!(
-            entry.showtimes.values().flatten().any(|showtime| {
-                !showtime.starts_at.is_empty() && booking_url(showtime).is_some()
-            })
+            .find(|entry| entry.movie.internal_id == 101)
+            .expect("film 101 introuvable");
+        assert_eq!(entry.movie.title, "Le Phare des oubliés");
+        assert_eq!(
+            booking_url(&entry.showtimes["multiple"][0]),
+            Some("https://cinema.example.org/reserver/9001")
+        );
+        // Le fournisseur `en` (Pathé) passe avant le relais, et son `null` est écarté.
+        let other = response
+            .results
+            .iter()
+            .find(|entry| entry.movie.internal_id == 103)
+            .expect("film 103 introuvable");
+        assert_eq!(
+            booking_url(&other.showtimes["multiple"][0]),
+            Some("https://reservation.example.org/s/9007")
         );
     }
 
     #[test]
-    fn p0095_fixture_is_an_empty_error_response_with_next_date() {
-        let response: Response = serde_json::from_str(P0095_PAGE_1).unwrap();
+    fn page_two_is_read_with_the_same_structure() {
+        let response: Response = serde_json::from_str(PAGE_2).unwrap();
+        assert_eq!(response.results.len(), 1);
+        assert_eq!(response.results[0].movie.internal_id, 104);
+    }
+
+    #[test]
+    fn empty_day_fixture_is_an_error_response_with_next_date() {
+        let response: Response = serde_json::from_str(EMPTY_DAY).unwrap();
         assert!(response.error);
         assert!(response.results.is_empty());
         assert_eq!(response.message.as_deref(), Some("next.showtime.on"));
@@ -611,8 +619,8 @@ mod tests {
 
     #[test]
     fn null_list_elements_are_dropped() {
-        // Vu sur W5076 le 2026-10-09 : `"projection": [null]`.
-        let response: Response = serde_json::from_str(W5076_PAGE_1).unwrap();
+        // Vu sur W5076 le 2026-10-09 : `"projection": [null]` (film 103 de la fixture).
+        let response: Response = serde_json::from_str(PAGE_1).unwrap();
         let showtimes: Vec<&Showtime> = response
             .results
             .iter()

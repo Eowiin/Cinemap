@@ -298,35 +298,17 @@ mod tests {
         assert!(!is_retryable(&error));
     }
 
-    const PAGE: &str = include_str!("../../tests/fixtures/departement-83093-p1.html");
-    const PARIS_PAGE: &str = include_str!("../../tests/fixtures/ville-115755-p1.html");
-    const LYON_PAGE: &str = include_str!("../../tests/fixtures/ville-113315-p1.html");
+    // Fixtures inventées, même structure que les pages AlloCiné (`docs/SOURCES.md` §1).
+    const PAGE: &str = include_str!("../../tests/fixtures/allocine-cinemas-departement.html");
+    const CITY_PAGE: &str = include_str!("../../tests/fixtures/allocine-cinemas-ville.html");
 
     #[test]
-    fn parses_paris_city_page_with_the_same_parser() {
-        let cinemas = parse_department_page(PARIS_PAGE);
-        assert_eq!(cinemas.len(), 20);
-        assert!(
-            cinemas
-                .iter()
-                .all(|cinema| !cinema.id.is_empty() && !cinema.name.is_empty())
-        );
-        assert!(cinemas.iter().any(|cinema| cinema.id == "C0159"));
-        assert!(page_count(PARIS_PAGE) >= 6);
-    }
-
-    #[test]
-    fn lyon_city_page_lists_cinemas_missing_from_the_department_page() {
-        let cinemas = parse_department_page(LYON_PAGE);
-        // 17 cinémas sur une seule page (vu le 2026-10-06), dont 7 absents de la page du Rhône.
-        assert_eq!(cinemas.len(), 17);
-        assert_eq!(page_count(LYON_PAGE), 1);
-        for missing in ["P0618", "W6903", "P0031"] {
-            assert!(
-                cinemas.iter().any(|cinema| cinema.id == missing),
-                "{missing}"
-            );
-        }
+    fn parses_city_page_with_the_same_parser_and_decodes_entities() {
+        let cinemas = parse_department_page(CITY_PAGE);
+        let names: Vec<&str> = cinemas.iter().map(|cinema| cinema.name.as_str()).collect();
+        assert_eq!(names, ["Cinéma de la Presqu'île", "L'Écran Imaginaire"]);
+        assert_eq!(cinemas[1].id, "Z0102");
+        assert_eq!(page_count(CITY_PAGE), 1);
     }
 
     #[test]
@@ -345,22 +327,21 @@ mod tests {
     fn test_parse_department_page() {
         let cinemas = parse_department_page(PAGE);
 
-        assert_eq!(
-            cinemas.len(),
-            50,
-            "Testing cinemas scrapping from AlloCine html page"
-        );
+        // 5 cartes : une sans `data-theater` et une au JSON invalide sont ignorées.
+        let ids: Vec<&str> = cinemas.iter().map(|cinema| cinema.id.as_str()).collect();
+        assert_eq!(ids, ["Z0001", "Z0002", "Z0003"]);
 
-        let cinema = cinemas
-            .iter()
-            .find(|c| c.id == "C0159")
-            .expect("Cinéma C0159 introuvable");
-
-        assert_eq!(cinema.name, "UGC Ciné Cité Les Halles");
+        assert_eq!(cinemas[0].name, "Ciné Exemple Les Arcades");
         assert_eq!(
-            cinema.address.as_deref(),
-            Some("7 Place de la Rotonde 75001 Paris")
+            cinemas[0].address.as_deref(),
+            Some("7 Place Imaginaire 75001 Paris")
         );
+        // Espaces et sauts de ligne autour de l'adresse retirés ; carte sans adresse : None.
+        assert_eq!(
+            cinemas[1].address.as_deref(),
+            Some("12 rue Inventée 93100 Montreuil")
+        );
+        assert_eq!(cinemas[2].address, None);
     }
 
     #[test]

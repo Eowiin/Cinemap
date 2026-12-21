@@ -56,7 +56,8 @@ fn text_of(element: ElementRef) -> String {
 mod tests {
     use super::*;
 
-    const UGC_HTML: &str = include_str!("../../tests/fixtures/ugc-illimite-2026-10-09.html");
+    // Fixture inventée, même structure que la page UGC Illimité.
+    const UGC_HTML: &str = include_str!("../../tests/fixtures/ugc-illimite.html");
 
     fn find<'a>(cinemas: &'a [CardCinema], name: &str) -> &'a CardCinema {
         cinemas
@@ -69,27 +70,22 @@ mod tests {
     fn parses_every_cinema_of_the_fixture() {
         let cinemas = parse_ugc(UGC_HTML).unwrap();
 
-        assert_eq!(cinemas.len(), 145);
-        assert_eq!(
-            cinemas
-                .iter()
-                .filter(|c| c.postal_code.starts_with("75"))
-                .count(),
-            59
-        );
+        // 5 blocs : un sans nom et un sans code postal sont ignorés.
+        assert_eq!(cinemas.len(), 3);
 
-        let halles = find(&cinemas, "UGC Ciné Cité Les Halles");
+        // Adresse sur deux lignes, `&nbsp;` entre code postal et ville.
+        let centre = find(&cinemas, "Ciné Exemple Centre");
         assert_eq!(
-            (halles.postal_code.as_str(), halles.city.as_str()),
+            (centre.postal_code.as_str(), centre.city.as_str()),
             ("75001", "PARIS")
         );
-        assert_eq!(find(&cinemas, "MK2 BEAUBOURG").postal_code, "75003");
-        let ester = find(&cinemas, "GRAND ECRAN ESTER");
+        // Entités HTML décodées dans le nom.
+        let fictif = find(&cinemas, "L'Écran Fictif");
         assert_eq!(
-            (ester.postal_code.as_str(), ester.city.as_str()),
+            (fictif.postal_code.as_str(), fictif.city.as_str()),
             ("87100", "LIMOGES")
         );
-        let noisy = find(&cinemas, "UGC Ciné Cité Noisy-le-Grand");
+        let noisy = find(&cinemas, "Ciné Exemple Noisy");
         // Code CEDEX, sans le mot « CEDEX » : le repli par ville le rattrape.
         assert_eq!(
             (noisy.postal_code.as_str(), noisy.city.as_str()),
