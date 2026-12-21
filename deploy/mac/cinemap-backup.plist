@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Modèle de tâche launchd : récupère chaque jour la sauvegarde de la base de prod.
+  Installation : docs/DEPLOY.md, « Sauvegarde ». Remplacer les valeurs __…__ avant de copier
+  dans ~/Library/LaunchAgents/.
+  launchd relance la tâche au réveil si le Mac dormait à l'heure prévue.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.cinemap.backup</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__SCRIPT__</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>CINEMAP_BACKUP_HOST</key>
+    <string>__HOST__</string>
+    <key>CINEMAP_BACKUP_KEY</key>
+    <string>__KEY__</string>
+    <key>PATH</key>
+    <string>/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>10</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>__LOG__</string>
+  <key>StandardErrorPath</key>
+  <string>__LOG__</string>
+</dict>
+</plist>

@@ -1,0 +1,30 @@
+# Sauvegarde de la base, chaque nuit avant le scrape (docs/DEPLOY.md, « Sauvegarde »).
+# Copie vérifiée dans /var/backups/cinemap, 7 gardées ; le Mac récupère la dernière
+# (deploy/mac/pull-backup.sh). Lancé par cinemap-backup.timer ; à la main :
+# systemctl start cinemap-backup
+[Unit]
+Description=Cinemap : sauvegarde de la base
+
+[Service]
+Type=oneshot
+User=cinemap
+Group=cinemap
+EnvironmentFile=/etc/cinemap/cinemap.env
+StateDirectory=cinemap
+WorkingDirectory=/var/lib/cinemap
+ExecStart=/opt/cinemap/current/cinemap backup --dir /var/backups/cinemap --keep 7
+# Le dossier est créé une fois à la main (cinemap:cinemap, 750) : voir DEPLOY.md.
+ReadWritePaths=/var/backups/cinemap
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=600
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+PrivateNetwork=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true

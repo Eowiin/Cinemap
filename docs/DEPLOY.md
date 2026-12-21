@@ -209,6 +209,34 @@ Puis ouvrir le site sur ton téléphone (installation PWA, géolocalisation : l'
 
 Quand tout va bien : `rm -rf /opt/cinemap-old`, et supprimer l'enregistrement DNS `cinemap.eowinstudio.com` s'il ne sert plus.
 
+### 10. Sauvegarde (2026-12-21)
+
+La base de prod pesait 61 Mo le 2026-12-21. `cinemap backup` en fait une copie avec `VACUUM INTO` (cohérente pendant que l'API et le scrape tournent), la relit (`integrity_check`, migrations présentes), puis ne garde que les 7 plus récentes. Une copie ratée ne fait jamais supprimer une bonne.
+
+Sur le VPS, une fois :
+
+```bash
+install -d -o cinemap -g cinemap -m 750 /var/backups/cinemap
+scp deploy/systemd/cinemap-backup.{service,timer} root@<vps>:/etc/systemd/system/
+ssh root@<vps> 'systemctl daemon-reload && systemd-analyze verify /etc/systemd/system/cinemap-backup.service \
+  && systemctl enable --now cinemap-backup.timer && systemctl start cinemap-backup \
+  && ls -la /var/backups/cinemap'
+```
+
+Le timer tourne à 3 h 30, avant le scrape de 4 h. Le binaire doit contenir la commande `backup` : installer les unités après le déploiement de cette version.
+
+Sur le Mac (copie hors du VPS) : `deploy/mac/pull-backup.sh` récupère la dernière copie, la relit avec `sqlite3`, la compresse (environ 6 fois plus petite) et en garde 30 dans `~/Backups/Cinemap`. Il ne copie rien s'il reste moins de 5 Gio libres. launchd le lance chaque jour à 10 h, et au réveil si le Mac dormait :
+
+```bash
+sed -e "s|__SCRIPT__|$PWD/deploy/mac/pull-backup.sh|" \
+    -e "s|__HOST__|root@<ip-du-vps>|" -e "s|__KEY__|$HOME/.ssh/<clé>|" \
+    -e "s|__LOG__|$HOME/Library/Logs/cinemap-backup.log|" \
+    deploy/mac/cinemap-backup.plist > ~/Library/LaunchAgents/local.cinemap.backup.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.cinemap.backup.plist
+```
+
+Restaurer : arrêter `cinemap` et les timers, décompresser la copie (`gunzip -k`), la mettre à la place de `/var/lib/cinemap/cinemap.db` (propriétaire `cinemap`), supprimer `cinemap.db-wal` et `cinemap.db-shm`, relancer.
+
 ## Au quotidien
 
 ```bash
@@ -262,7 +290,7 @@ ln -sfn /opt/cinemap/releases/<sha> /opt/cinemap/current && systemctl restart ci
 - **CI** : un seul workflow (`ci.yml`) remplace `deploy.yml`, déclenché par `push` seulement (les checks apparaissent sur les PR sans double run) ; build release dans un job parallèle aux tests ; tests sans infos de debug ; cache Rust enregistré par `main` seulement, relu par les autres branches ; plus d'`appleboy/ssh-action`, un simple `ssh` + `tar`. La clé d'hôte du VPS est relevée par `ssh-keyscan` à chaque run (confiance au premier usage, pas d'épinglage).
 - **Backend** : `serve` gère SIGTERM (`shutdown_signal`), et les logs n'ont plus de couleurs ANSI hors terminal (sinon journald affiche des `\e[32m`).
 - **Port 11174** au lieu de 3000 : 3000 est un port très demandé sur un VPS qui héberge déjà d'autres sites.
-- Pas de sauvegarde de la base : tout se régénère avec `cinemap-weekly` puis `cinemap-nightly` (~1 h 15).
+- ~~Pas de sauvegarde de la base : tout se régénère avec `cinemap-weekly` puis `cinemap-nightly` (~1 h 15).~~ **Plus vrai depuis le 2026-12-21** (`PIVOT.md`) : ID internes, correspondance des anciens ID et corrections manuelles ne se régénèrent pas. Voir « Sauvegarde ».
 
 ## Vérifié
 

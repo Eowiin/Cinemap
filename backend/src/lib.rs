@@ -1,4 +1,5 @@
 pub mod api;
+pub mod backup;
 pub mod brand;
 pub mod cards;
 pub mod cinemas;

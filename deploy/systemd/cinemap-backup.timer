@@ -1,0 +1,12 @@
+[Unit]
+Description=Cinemap : sauvegarde de la base chaque nuit à 3 h 30 (heure de Paris)
+
+[Timer]
+# Une demi-heure avant le scrape de 4 h (cinemap-nightly.timer) : la copie précède
+# toute écriture de la nuit.
+OnCalendar=*-*-* 03:30:00 Europe/Paris
+# Rattrape la sauvegarde manquée si le VPS était éteint à l'heure prévue.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

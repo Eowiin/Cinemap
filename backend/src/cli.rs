@@ -47,6 +47,15 @@ pub enum SubCommands {
         #[arg(long)]
         force: bool,
     },
+    /// Copie la base dans un dossier (copie vérifiée), puis ne garde que les plus récentes.
+    Backup {
+        /// Dossier des sauvegardes.
+        #[arg(long)]
+        dir: std::path::PathBuf,
+        /// Nombre de sauvegardes gardées, la nouvelle comprise.
+        #[arg(long, default_value_t = 7, value_parser = clap::value_parser!(u32).range(1..))]
+        keep: u32,
+    },
     /// Affiche la mesure d'audience (pages vues, réservations…) des derniers jours.
     Stats {
         /// Nombre de jours, aujourd'hui compris.
