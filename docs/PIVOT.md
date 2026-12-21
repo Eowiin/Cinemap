@@ -10,6 +10,8 @@
 - **Fixtures** (Q7) : remplacées par des fixtures inventées (PR 3), puis historique purgé. Le dépôt est **public** (vérifié le 2026-12-21). La purge réécrit `main` : les commandes exactes seront montrées avant le push forcé. Limite : les clones, les forks et les références `refs/pull/*` de GitHub gardent les anciens fichiers ; seul le support GitHub peut purger ces dernières.
 - **SEO reporté** : le projet va changer de nom, et sans doute de domaine. La bascule de l'URL canonique (PR 9) se fera de préférence en même temps que le changement de domaine : une seule vague de redirections au lieu de deux. Les PR 7 et 8 restent nécessaires avant : une nouvelle source crée des films et des cinémas sans ID AlloCiné, qui ont besoin d'un ID interne. Si une source doit passer en ligne avant le renommage, la PR 9 passe avant lui.
 
+- **Rien sur `main` pour l'instant** (2026-12-21) : chaque push sur `main` déploie la prod. Les PR du pivot se fusionnent dans la branche `dev`. On ne fusionne `dev` dans `main` que quand le résultat est au moins aussi bon que la prod, vérifié en local, au moins sur les cinémas de Paris. L'installation de la sauvegarde sur le VPS et le Mac (PR 2) attend donc ce moment : le binaire de prod n'a pas encore la commande `backup`.
+
 Objectif : garder les mêmes données (cinémas, séances, fiches film) en les tirant de sources défendables, sans casser la prod, puis débrancher AlloCiné et TMDB. Ce document n'est pas un avis juridique.
 
 ## 1. Ce qui dépend d'AlloCiné ou de TMDB
